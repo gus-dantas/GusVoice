@@ -60,11 +60,18 @@ def auto_close(window):
 
 
 def main():
-    api = Api()
-    window = webview.create_window(
-        "GusVoice",
-        CONTROLLER_HTML,
-        js_api=api,
+    # Optional positional args from speak_selection.py: x y (top-left, global screen coords)
+    x = y = None
+    if len(sys.argv) >= 3:
+        try:
+            x, y = int(sys.argv[1]), int(sys.argv[2])
+        except ValueError:
+            x = y = None
+
+    kwargs = dict(
+        title="GusVoice",
+        url=CONTROLLER_HTML,
+        js_api=Api(),
         width=380, height=160,
         frameless=True,
         on_top=True,
@@ -73,6 +80,12 @@ def main():
         easy_drag=True,
         background_color='#FFFFFF',
     )
+    if x is not None and y is not None:
+        kwargs["x"] = x
+        kwargs["y"] = y
+
+    api = kwargs["js_api"]
+    window = webview.create_window(**kwargs)
     api.window = window
     threading.Thread(target=auto_close, args=(window,), daemon=True).start()
     webview.start()

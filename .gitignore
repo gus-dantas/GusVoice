@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.uv/
+
+# Environment & secrets
+.env
+.env.local
+*.key
+claude_desktop_config.json
+
+# GusVoice runtime artifacts
+.cache/
+.local/
+*.mp3
+*.wav
+usage.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Backups
+*.bak
+*.bak-*
+server.py.bak*
+.archive/

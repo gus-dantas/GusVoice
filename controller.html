@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>GusVoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f2e8d1;
+  --paper-2: #ebe0c3;
+  --paper-3: #f8f0db;
+  --ink: #1f1710;
+  --ink-2: #4a3a2a;
+  --ink-3: #7a6a55;
+  --ink-4: #a89880;
+  --amber: #b8720e;
+  --amber-bright: #e59820;
+  --amber-soft: #f4c66b;
+  --terra: #b8442a;
+  --terra-soft: #d97f5f;
+  --sage: #5d7a48;
+  --line: rgba(31,23,16,0.18);
+  --line-soft: rgba(31,23,16,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+
+html, body {
+  background: transparent;
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+body {
+  padding: 6px;
+  -webkit-app-region: drag;
+}
+
+/* Paper grain */
+.card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.5; mix-blend-mode: multiply;
+  border-radius: 14px;
+}
+
+.card {
+  position: relative;
+  background: var(--paper-3);
+  border: 1px solid rgba(31,23,16,0.35);
+  border-radius: 14px;
+  padding: 14px 16px 12px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.5) inset,
+    0 10px 30px rgba(31,23,16,0.25),
+    0 2px 8px rgba(31,23,16,0.15);
+  overflow: hidden;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.masthead .brand {
+  color: var(--terra);
+  font-weight: 500;
+}
+
+.masthead .brand .dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--terra);
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.masthead .brand .dot.live {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.masthead .close {
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--ink-4);
+  border: none;
+  color: var(--paper);
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-family: inherit;
+  padding: 0;
+  transition: background 0.2s;
+}
+.masthead .close:hover { background: var(--terra); }
+
+.status {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--ink);
+  margin-top: 10px;
+  margin-bottom: 2px;
+  line-height: 1.25;
+  min-height: 19px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status .emoji {
+  font-style: normal;
+  display: inline-block;
+}
+
+.status .emoji.speak {
+  animation: wave 2s ease-in-out infinite;
+  transform-origin: 70% 70%;
+}
+@keyframes wave { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(12deg); } }
+
+.sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.controls {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.btn {
+  cursor: pointer;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: 42px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: all 0.15s ease;
+  position: relative;
+  font-family: inherit;
+  color: var(--ink);
+  padding: 0;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+  background: var(--amber-bright);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: var(--terra);
+  border-color: var(--terra);
+  color: var(--paper);
+  width: 48px;
+}
+.btn.primary:hover:not(:disabled) {
+  background: #a43a23;
+  border-color: #a43a23;
+  transform: translateY(-1px);
+}
+
+.speed-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px 4px 8px;
+  height: 36px;
+}
+
+.speed-wrap label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.speed-wrap .val {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--terra);
+  font-style: italic;
+  min-width: 28px;
+  text-align: right;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 3px;
+  background: var(--ink-4);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--terra);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--paper);
+  box-shadow: 0 1px 3px rgba(31,23,16,0.3);
+  transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+.progress-bar {
+  position: relative;
+  height: 2px;
+  background: var(--line-soft);
+  border-radius: 1px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.progress-bar .fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--amber-bright), var(--terra));
+  width: 0%;
+  transition: width 0.25s linear;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="masthead">
+    <span class="brand"><span class="dot" id="dot"></span>GUSVOICE · VOL. 04</span>
+    <button class="close" id="closeBtn" title="Close">×</button>
+  </div>
+
+  <div class="status" id="status">
+    <span class="emoji speak" id="statusEmoji">🗣️</span>
+    <span id="statusText">idle, aguardando</span>
+  </div>
+
+  <div class="sub" id="sub">—</div>
+
+  <div class="controls">
+    <button class="btn primary" id="playPauseBtn" title="Play / Pause">▶</button>
+    <button class="btn" id="stopBtn" title="Stop" disabled>■</button>
+    <div class="speed-wrap" title="Playback speed">
+      <label>SPD</label>
+      <input type="range" id="speed" min="0.7" max="1.4" step="0.05" value="1.1">
+      <span class="val" id="speedVal">1.1×</span>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="fill" id="progress"></div></div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:7319';
+const $ = id => document.getElementById(id);
+
+const statusEl = $('statusText');
+const emojiEl = $('statusEmoji');
+const subEl = $('sub');
+const playPauseBtn = $('playPauseBtn');
+const stopBtn = $('stopBtn');
+const speedInput = $('speed');
+const speedVal = $('speedVal');
+const progress = $('progress');
+const dot = $('dot');
+const closeBtn = $('closeBtn');
+
+let lastState = { playing: false, paused: false, speed: 1.1, chars: 0, progress_ms: 0 };
+let estimatedDuration = 0;
+
+// Rough char-to-ms estimate for progress bar (1.1x speed, multilingual model)
+function estimateDuration(chars, speed) {
+  // ~15 chars/sec at 1.0x speed for natural speech
+  return (chars / 15) * 1000 / (speed || 1.1);
+}
+
+function render(s) {
+  lastState = s;
+  const { playing, paused, speed, chars, progress_ms } = s;
+
+  // Status line
+  if (!playing && !paused) {
+    emojiEl.textContent = '🗣️';
+    emojiEl.className = 'emoji speak';
+    statusEl.textContent = 'idle, aguardando';
+    dot.classList.remove('live');
+  } else if (paused) {
+    emojiEl.textContent = '⏸';
+    emojiEl.className = 'emoji';
+    statusEl.textContent = 'paused mid-sentence';
+    dot.classList.remove('live');
+  } else {
+    emojiEl.textContent = '🗣️';
+    emojiEl.className = 'emoji speak';
+    statusEl.textContent = 'speaking...';
+    dot.classList.add('live');
+  }
+
+  // Subline
+  if (chars > 0) {
+    subEl.textContent = `${chars} CHARS · ${speed.toFixed(2)}× · ${(progress_ms/1000).toFixed(1)}s`;
+  } else {
+    subEl.textContent = '— · READY · —';
+  }
+
+  // Buttons
+  if (!playing && !paused) {
+    playPauseBtn.textContent = '▶';
+    playPauseBtn.disabled = true;
+    stopBtn.disabled = true;
+  } else if (paused) {
+    playPauseBtn.textContent = '▶';
+    playPauseBtn.disabled = false;
+    stopBtn.disabled = false;
+  } else {
+    playPauseBtn.textContent = '⏸';
+    playPauseBtn.disabled = false;
+    stopBtn.disabled = false;
+  }
+
+  // Progress
+  if (playing && !paused) {
+    if (estimatedDuration === 0 || s.chars !== lastState.chars) {
+      estimatedDuration = estimateDuration(chars, speed);
+    }
+    const pct = Math.min(100, (progress_ms / estimatedDuration) * 100);
+    progress.style.width = pct + '%';
+  } else if (!playing && !paused) {
+    progress.style.width = '0%';
+    estimatedDuration = 0;
+  }
+}
+
+async function fetchStatus() {
+  try {
+    const r = await fetch(API + '/status');
+    const s = await r.json();
+    render(s);
+  } catch (e) {
+    dot.classList.remove('live');
+    statusEl.textContent = 'daemon offline';
+    emojiEl.textContent = '⚠️';
+  }
+}
+
+async function call(endpoint, body) {
+  try {
+    const r = await fetch(API + endpoint, {
+      method: 'POST',
+      headers: body ? {'Content-Type': 'application/json'} : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const s = await r.json();
+    render(s);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+playPauseBtn.addEventListener('click', () => {
+  if (lastState.paused) call('/resume');
+  else if (lastState.playing) call('/pause');
+});
+
+stopBtn.addEventListener('click', () => call('/stop'));
+
+speedInput.addEventListener('input', () => {
+  const v = parseFloat(speedInput.value);
+  speedVal.textContent = v.toFixed(2) + '×';
+});
+
+speedInput.addEventListener('change', () => {
+  const v = parseFloat(speedInput.value);
+  call('/speed', { speed: v });
+});
+
+closeBtn.addEventListener('click', () => {
+  if (window.pywebview && window.pywebview.api) {
+    window.pywebview.api.close_window();
+  } else {
+    window.close();
+  }
+});
+
+// Poll every 250ms
+setInterval(fetchStatus, 250);
+fetchStatus();
+
+// Initialize slider display
+speedVal.textContent = parseFloat(speedInput.value).toFixed(2) + '×';
+</script>
+</body>
+</html>

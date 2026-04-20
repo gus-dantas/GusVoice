@@ -1,1 +1,732 @@
-... paste the downloaded HTML here ...
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>GusVoice — A Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+:root {
+  --paper: #f2e8d1;
+  --paper-2: #ebe0c3;
+  --paper-3: #f8f0db;
+  --ink: #1f1710;
+  --ink-2: #4a3a2a;
+  --ink-3: #7a6a55;
+  --ink-4: #a89880;
+  --amber: #b8720e;
+  --amber-bright: #e59820;
+  --amber-soft: #f4c66b;
+  --terra: #b8442a;
+  --terra-soft: #d97f5f;
+  --sage: #5d7a48;
+  --line: rgba(31,23,16,0.22);
+  --line-soft: rgba(31,23,16,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--paper);
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+}
+
+.sheet {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 56px 48px 80px;
+  position: relative;
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.masthead .brand { color: var(--terra); font-weight: 600; }
+.masthead .brand .dot {
+  display: inline-block; width: 7px; height: 7px;
+  background: var(--terra); border-radius: 50%;
+  margin-right: 8px; vertical-align: middle;
+}
+.masthead .meta span { margin-left: 18px; }
+
+/* ---------- Hero ---------- */
+.hero {
+  padding: 40px 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+.kicker {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 18px;
+}
+h1 {
+  font-weight: 900;
+  font-size: clamp(48px, 7vw, 92px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--terra);
+}
+.deck {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(18px, 1.7vw, 22px);
+  color: var(--ink-2);
+  max-width: 720px;
+  line-height: 1.45;
+}
+
+/* ---------- Layout ---------- */
+.body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 56px;
+  margin-top: 44px;
+}
+@media (max-width: 900px) {
+  .body { grid-template-columns: 1fr; }
+  .sidebar { order: 2; }
+}
+
+/* ---------- Main column ---------- */
+main article + article { margin-top: 44px; }
+
+h2 {
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+  color: var(--ink);
+  position: relative;
+  padding-top: 10px;
+}
+h2::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 44px; height: 3px;
+  background: var(--terra);
+}
+
+h3 {
+  font-weight: 600;
+  font-size: 18px;
+  margin: 22px 0 8px;
+  color: var(--ink);
+}
+
+main p {
+  font-size: 17px;
+  line-height: 1.65;
+  margin-bottom: 14px;
+  color: var(--ink-2);
+}
+main p strong { color: var(--ink); font-weight: 600; }
+main p em { color: var(--terra); font-style: italic; }
+
+/* First letter drop-cap on first paragraph of origin */
+.dropcap::first-letter {
+  float: left;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 900;
+  font-size: 68px;
+  line-height: 0.85;
+  padding: 6px 10px 0 0;
+  color: var(--terra);
+}
+
+/* Pull quote */
+.pullquote {
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--ink);
+  border-left: 3px solid var(--amber);
+  padding: 4px 0 4px 22px;
+  margin: 22px 0;
+  max-width: 620px;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar > section {
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  position: relative;
+}
+.sidebar > section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+.sidebar h4 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--terra);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.specs {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-2);
+  list-style: none;
+  position: relative;
+}
+.specs li {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line-soft);
+  gap: 12px;
+}
+.specs li:last-child { border-bottom: 0; }
+.specs li span:first-child { color: var(--ink-3); }
+.specs li span:last-child { color: var(--ink); text-align: right; }
+
+.fact {
+  position: relative;
+}
+.fact .num {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 900;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--terra);
+  letter-spacing: -0.03em;
+}
+.fact .num sup {
+  font-size: 22px;
+  vertical-align: top;
+  margin-left: 2px;
+}
+.fact .label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 6px;
+}
+
+/* ---------- Chart ---------- */
+.chart-wrap {
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  padding: 28px 28px 22px;
+  margin: 28px 0 8px;
+  position: relative;
+}
+.chart-wrap::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+.chart-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+  position: relative;
+}
+.chart-head {
+  font-weight: 700;
+  font-size: 22px;
+  margin-bottom: 20px;
+  position: relative;
+  letter-spacing: -0.01em;
+}
+#chart { position: relative; }
+#chart .bar-label {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  font-size: 14px;
+  fill: var(--ink);
+}
+#chart .bar-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+#chart .axis-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+#chart .axis-tick {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+.chart-caption {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 12px;
+  position: relative;
+  font-style: normal;
+}
+
+/* ---------- Architecture diagram ---------- */
+.arch {
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  padding: 26px 28px 22px;
+  margin: 22px 0;
+  position: relative;
+}
+.arch-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.arch-node {
+  border: 1px solid var(--ink);
+  padding: 14px 8px;
+  text-align: center;
+  background: var(--paper-3);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.arch-node .icon {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--terra);
+  margin-bottom: 4px;
+}
+.arch-arrow {
+  text-align: center;
+  color: var(--amber);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- Code blocks ---------- */
+pre {
+  background: var(--ink);
+  color: var(--paper-3);
+  padding: 14px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  border-left: 3px solid var(--amber);
+  margin: 14px 0;
+}
+pre .c { color: var(--ink-4); }
+pre .k { color: var(--amber-soft); }
+pre .s { color: var(--sage); }
+
+/* ---------- Footer ---------- */
+.byline {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.byline a {
+  color: var(--terra);
+  text-decoration: none;
+  border-bottom: 1px solid var(--terra-soft);
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  background: transparent;
+  border: 0;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  color: var(--terra);
+  border-bottom-color: var(--terra);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="brand"><span class="dot"></span>GUSVOICE · CASE STUDY</div>
+    <div class="meta">
+      <span>VOL. 01</span>
+      <span>SYDNEY</span>
+      <span>2026</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">An Experiment in Voice × LLMs</div>
+    <h1>Teaching Claude to<br/>speak <em>in my voice</em>.</h1>
+    <p class="deck">Three afternoons, one cloned voice, and a native MCP server that streams text-to-speech straight into Claude Desktop — with sub-400ms first-word latency and a local cache that drops repeat phrases to near zero.</p>
+  </section>
+
+  <div class="body">
+
+    <main>
+
+      <article>
+        <h2>The problem</h2>
+        <p class="dropcap">Most AI assistants give you text. Text is great until you're cooking, walking, or tired of screens. Commercial TTS products exist, but they live outside the chat — you copy, paste, wait, tab back. The audio is never <em>inside</em> the loop.</p>
+        <p>I wanted something different. When Claude writes a long response, I want to ask it to read the thing out loud, in my own cloned voice, without leaving the conversation. No tab-switching. No "click here to play." Just audio, now.</p>
+        <div class="pullquote">"MCP was the right primitive. Claude Desktop exposes a tool protocol — so instead of wrapping another app around Claude, I plugged TTS directly <em>into</em> it."</div>
+      </article>
+
+      <article>
+        <h2>The build</h2>
+        <p>GusVoice is three moving pieces that coordinate over a localhost port. An <strong>MCP server</strong> exposes three tools to Claude Desktop: <code>read_aloud</code>, <code>stop_playback</code>, and <code>list_voices</code>. A <strong>long-running daemon</strong> holds the mpv playback state and caches audio. A <strong>global hotkey</strong> (⌘⌥G) grabs selected text anywhere on the Mac and pipes it through the same daemon, so I get Claude's voice on any app — Slack, Mail, a PDF — not just inside Claude.</p>
+
+        <div class="arch">
+          <div class="arch-title">Request path — cache miss</div>
+          <div class="arch-grid">
+            <div class="arch-node"><span class="icon">◆</span>Claude</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><span class="icon">▲</span>MCP Server</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><span class="icon">●</span>ElevenLabs</div>
+          </div>
+          <div class="arch-grid" style="margin-top:10px;">
+            <div class="arch-node" style="grid-column: 3 / 4;"><span class="icon">▼</span>mpv / ffplay</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><span class="icon">♪</span>Speakers</div>
+          </div>
+        </div>
+        <p>On a cache hit (same text, same voice, same speed) the pipeline short-circuits: the MCP server hands the file path straight to mpv and plays from disk. No API call, no network hop, no cost.</p>
+      </article>
+
+      <article>
+        <h2>Engineering decisions</h2>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="streaming">Streaming</button>
+          <button class="tab" data-tab="caching">Caching</button>
+          <button class="tab" data-tab="env">Env vars</button>
+          <button class="tab" data-tab="hotkey">Hotkey</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-streaming">
+          <h3>Stream, don't batch</h3>
+          <p>First version waited for the full audio file before playing — first-word latency was 3+ seconds. Rewrote it to use ElevenLabs' <code>text_to_speech.stream()</code> and pipe chunks directly into <code>ffplay</code>'s stdin. First word now arrives in ~400ms.</p>
+          <p>One trap: the SDK's <code>.stream()</code> method needs to run on the same thread that iterates the chunks. I had the fetch on the main thread and the iteration on a worker; it hung silently for two hours until I moved both into the worker. MCP tool response now returns in milliseconds.</p>
+        </div>
+
+        <div class="tab-panel" id="tab-caching">
+          <h3>Cache what Claude repeats</h3>
+          <p>Every generation gets saved under <code>~/.cache/gusvoice/</code> keyed by <code>sha256(text + voice + model + speed)</code>. After a week of daily use, cache hit rate sits around 40% — mostly Claude repeating phrases like "here's what I found", "I've updated the file", or short confirmations.</p>
+          <p>Real ElevenLabs credits saved, and user-facing latency on a hit is effectively zero. The economics shifted more than I expected.</p>
+        </div>
+
+        <div class="tab-panel" id="tab-env">
+          <h3>Stop trusting env blocks</h3>
+          <p>Env var propagation through Claude Desktop's MCP subprocess is a mess. Two hours debugging a config that never actually loaded. Fix was to stop trusting the <code>env</code> block in <code>claude_desktop_config.json</code> and hardcode the settings I cared about directly in <code>server.py</code>.</p>
+          <p>Pragmatism beat elegance. The same lesson shows up in every production automation I build — lock the config close to where it runs.</p>
+        </div>
+
+        <div class="tab-panel" id="tab-hotkey">
+          <h3>Global hotkey via Karabiner + Shortcuts</h3>
+          <p>⌘⌥G triggers a Karabiner complex modification, which fires a macOS Shortcut, which calls <code>speak_selection.py</code>. The script grabs the current selection via AppleScript <code>keystroke "c"</code>, POSTs it to the daemon, and launches a frameless pywebview controller positioned over the frontmost window.</p>
+          <p>The controller talks back to the daemon over HTTP — pause, resume, stop, speed — and self-closes two seconds after playback ends. It feels native because the window geometry tracks the source app.</p>
+        </div>
+
+        <pre><span class="c"># server.py — the whole MCP surface</span>
+<span class="k">@mcp.tool()</span>
+def read_aloud(text: str) -> str:
+    <span class="s">"""Stream `text` through my cloned voice."""</span>
+    key = cache_key(text, voice, speed)
+    path = CACHE_DIR / f<span class="s">"{key}.mp3"</span>
+    if path.exists():
+        play(path)      <span class="c"># cache hit — ~0ms</span>
+    else:
+        stream_and_play(text, speed)  <span class="c"># ~400ms first word</span>
+    return f<span class="s">"Streaming {len(text)} characters."</span></pre>
+      </article>
+
+      <article>
+        <h2>Results</h2>
+
+        <div class="chart-wrap">
+          <div class="chart-title">Figure 01 — First-word latency by playback path</div>
+          <div class="chart-head">Where the seconds go.</div>
+          <div id="chart"></div>
+          <div class="chart-caption">Approximate, based on local measurements. Cache-hit path skips the ElevenLabs round-trip entirely.</div>
+        </div>
+
+        <p>End-to-end: the system shrinks the feedback loop for audio inside Claude from <em>quit-the-flow</em> to <em>always-on</em>. I use it daily — for long explanations, for code-review feedback, for reading back drafts before I send them.</p>
+        <p>The caching turned out to be the quiet winner. At 40% hit rate, nearly half of all requests never touch the network. Repeated phrases — which Claude naturally generates at scale — become free.</p>
+      </article>
+
+      <article>
+        <h2>What's next</h2>
+        <p>Voice-in next: transcribe my own voice back into Claude using ElevenLabs Scribe or Whisper, closing the conversational loop in both directions. After that: per-context voice profiles (calm for morning reads, energetic for code reviews), and a usage dashboard built from the JSONL log to show hit rate, credits saved, and latency distributions over time.</p>
+        <p>The bigger pattern I'm following: treat Claude as a runtime, not a chatbot. Every small MCP server I ship extends what the assistant can <em>do</em>, not just what it can say. This one happens to make it talk.</p>
+      </article>
+
+    </main>
+
+    <aside class="sidebar">
+
+      <section>
+        <h4>Technical specs</h4>
+        <ul class="specs">
+          <li><span>Protocol</span><span>MCP (FastMCP)</span></li>
+          <li><span>TTS</span><span>ElevenLabs v2</span></li>
+          <li><span>Model</span><span>multilingual_v2</span></li>
+          <li><span>Runtime</span><span>Python 3.10+ · uv</span></li>
+          <li><span>Player</span><span>mpv · ffplay</span></li>
+          <li><span>Daemon</span><span>HTTP :7319</span></li>
+          <li><span>Hotkey</span><span>⌘⌥G</span></li>
+          <li><span>Hotkey stack</span><span>Karabiner→Shortcut</span></li>
+          <li><span>Cache key</span><span>sha256</span></li>
+          <li><span>Cache cap</span><span>200 MB LRU</span></li>
+          <li><span>Controller</span><span>pywebview · Cocoa</span></li>
+          <li><span>Auto-start</span><span>launchd agent</span></li>
+          <li><span>Platform</span><span>macOS 13+</span></li>
+        </ul>
+      </section>
+
+      <section class="fact">
+        <h4>By the numbers</h4>
+        <div class="num">~400<sup>ms</sup></div>
+        <div class="label">First-word latency (cache miss)</div>
+      </section>
+
+      <section class="fact">
+        <div class="num">~40<sup>%</sup></div>
+        <div class="label">Cache hit rate after one week</div>
+      </section>
+
+      <section class="fact">
+        <div class="num">3</div>
+        <div class="label">Afternoons from brief to daily driver</div>
+      </section>
+
+      <section>
+        <h4>Stack</h4>
+        <ul class="specs">
+          <li><span>Language</span><span>Python</span></li>
+          <li><span>Transport</span><span>MCP / stdio</span></li>
+          <li><span>Audio</span><span>Streaming mp3</span></li>
+          <li><span>IPC</span><span>Unix socket (mpv)</span></li>
+          <li><span>Logging</span><span>JSONL</span></li>
+          <li><span>License</span><span>MIT</span></li>
+        </ul>
+      </section>
+
+    </aside>
+
+  </div>
+
+  <footer class="byline">
+    <div>Built in Sydney by <a href="https://github.com/gus-dantas">Gus Dantas</a></div>
+    <div>Part of a portfolio of AI automation tools for retail media & commerce</div>
+  </footer>
+
+</div>
+
+<script>
+// ---------- Tabs ----------
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'tab-' + target);
+    });
+  });
+});
+
+// ---------- D3 latency chart ----------
+(function renderChart() {
+  const data = [
+    { label: "Copy / paste → web TTS", ms: 8000, note: "Manual tab-switch to a browser TTS tool" },
+    { label: "Native macOS `say`",     ms: 1200, note: "Robotic voice, no streaming" },
+    { label: "GusVoice — fresh text",   ms: 400,  note: "Streaming path, first chunk" },
+    { label: "GusVoice — cache hit",    ms: 25,   note: "Local mp3, no API call" },
+  ];
+
+  const container = document.getElementById('chart');
+  const width = container.clientWidth;
+  const height = 260;
+  const margin = { top: 20, right: 80, bottom: 50, left: 230 };
+
+  const svg = d3.select(container).append('svg')
+    .attr('viewBox', `0 0 ${width} ${height}`)
+    .attr('width', '100%')
+    .attr('height', height);
+
+  const x = d3.scaleLog()
+    .domain([10, 10000])
+    .range([margin.left, width - margin.right]);
+
+  const y = d3.scaleBand()
+    .domain(data.map(d => d.label))
+    .range([margin.top, height - margin.bottom])
+    .padding(0.28);
+
+  // Guide ticks
+  const ticks = [10, 100, 1000, 10000];
+  svg.append('g')
+    .selectAll('line')
+    .data(ticks)
+    .join('line')
+      .attr('x1', d => x(d))
+      .attr('x2', d => x(d))
+      .attr('y1', margin.top - 4)
+      .attr('y2', height - margin.bottom + 4)
+      .attr('stroke', 'rgba(31,23,16,0.10)')
+      .attr('stroke-dasharray', '2,3');
+
+  svg.append('g')
+    .selectAll('text.tick')
+    .data(ticks)
+    .join('text')
+      .attr('class', 'axis-tick')
+      .attr('x', d => x(d))
+      .attr('y', height - margin.bottom + 18)
+      .attr('text-anchor', 'middle')
+      .text(d => d >= 1000 ? (d / 1000) + 's' : d + 'ms');
+
+  svg.append('text')
+    .attr('class', 'axis-label')
+    .attr('x', width - margin.right)
+    .attr('y', height - margin.bottom + 38)
+    .attr('text-anchor', 'end')
+    .text('LATENCY (LOG)');
+
+  // Row labels
+  svg.append('g')
+    .selectAll('text.label')
+    .data(data)
+    .join('text')
+      .attr('class', 'bar-label')
+      .attr('x', margin.left - 14)
+      .attr('y', d => y(d.label) + y.bandwidth() / 2 + 5)
+      .attr('text-anchor', 'end')
+      .text(d => d.label);
+
+  // Bars
+  const bars = svg.append('g')
+    .selectAll('rect')
+    .data(data)
+    .join('rect')
+      .attr('x', margin.left)
+      .attr('y', d => y(d.label))
+      .attr('width', 0)
+      .attr('height', y.bandwidth())
+      .attr('fill', (d, i) => i === 2 ? 'var(--amber)' : (i === 3 ? 'var(--terra)' : 'var(--ink-3)'));
+
+  bars.transition()
+    .duration(900)
+    .delay((d, i) => i * 120)
+    .attr('width', d => x(d.ms) - margin.left);
+
+  // Bar values
+  svg.append('g')
+    .selectAll('text.val')
+    .data(data)
+    .join('text')
+      .attr('class', 'bar-value')
+      .attr('x', d => x(d.ms) + 8)
+      .attr('y', d => y(d.label) + y.bandwidth() / 2 + 4)
+      .attr('opacity', 0)
+      .text(d => d.ms >= 1000 ? (d.ms / 1000).toFixed(1) + 's' : d.ms + 'ms')
+    .transition()
+      .duration(600)
+      .delay((d, i) => 500 + i * 120)
+      .attr('opacity', 1);
+})();
+</script>
+
+</body>
+</html>

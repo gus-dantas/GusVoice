@@ -82,6 +82,17 @@ Then add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 Restart Claude Desktop. Ask it to read something aloud.
 
+## Auto-start on login (optional)
+
+The daemon can run as a `launchd` LaunchAgent so the ⌘⌥G hotkey and Claude Desktop find it up on every login. Put your `ELEVENLABS_API_KEY` in `~/.config/gusvoice/env` first, then:
+
+```bash
+./scripts/install-launchd.sh    # load at login, restart on crash
+./scripts/uninstall-launchd.sh  # remove
+```
+
+Logs land in `/tmp/gusvoice.out.log` and `/tmp/gusvoice.err.log`.
+
 ## Config
 
 All configurable in `server.py` (hardcoded for simplicity):
